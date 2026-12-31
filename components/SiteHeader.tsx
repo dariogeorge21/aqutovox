@@ -135,8 +135,25 @@ export function SiteHeader() {
 
   useEffect(() => {
     updateIndicator();
+    const raf = requestAnimationFrame(updateIndicator);
     window.addEventListener("resize", updateIndicator);
-    return () => window.removeEventListener("resize", updateIndicator);
+
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(updateIndicator).catch(() => {});
+    }
+
+    const navEl = navRowRef.current;
+    let ro: ResizeObserver | null = null;
+    if (navEl && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => updateIndicator());
+      ro.observe(navEl);
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", updateIndicator);
+      ro?.disconnect();
+    };
   }, [updateIndicator, scrolled]);
 
   // Hover intent timers for NavPreview (120ms open, 250ms close)
