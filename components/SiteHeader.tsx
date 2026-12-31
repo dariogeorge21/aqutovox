@@ -396,10 +396,10 @@ export function SiteHeader() {
                 <MagneticButton
                   href={EXPLORE_STORE_HREF}
                   onClick={(e) => {
-                    const el = document.getElementById("apparel");
+                    const el = document.getElementById("order");
                     if (el) {
                       e.preventDefault();
-                      handleNavigate(EXPLORE_STORE_HREF, "apparel");
+                      handleNavigate(EXPLORE_STORE_HREF, "order");
                     }
                   }}
                 >

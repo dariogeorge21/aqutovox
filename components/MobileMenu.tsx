@@ -145,7 +145,7 @@ export function MobileMenu({
       window.history.back();
     }
     onClose();
-    onNavigate?.(EXPLORE_STORE_HREF, "apparel");
+    onNavigate?.(EXPLORE_STORE_HREF, "order");
   };
 
   if (!visible) return null;

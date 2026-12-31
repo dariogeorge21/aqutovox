@@ -61,7 +61,7 @@ export const NAV_ITEMS: NavItem[] = [
 export const LEFT_NAV_ITEMS = NAV_ITEMS.filter((item) => item.side === "left");
 export const RIGHT_NAV_ITEMS = NAV_ITEMS.filter((item) => item.side === "right");
 
-export const EXPLORE_STORE_HREF = "/#apparel";
+export const EXPLORE_STORE_HREF = "/#order";
 export const EXPLORE_STORE_LABEL = "Explore store";
 
 export const ANNOUNCEMENT_DESKTOP =
