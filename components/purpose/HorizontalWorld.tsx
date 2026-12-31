@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useMotion } from "@/components/MotionProvider";
+import { SECTION_HEIGHTS } from "@/lib/siteConfig";
 import {
   PURPOSE_PANEL_WIDTHS_VW,
   PURPOSE_TOTAL_VW,
@@ -204,7 +205,9 @@ export function HorizontalWorld() {
       aria-label="Our purpose"
       className="relative w-full overflow-x-clip bg-[#164E50]"
       style={{
-        height: isDesktop ? "520vh" : "360vh",
+        height: isDesktop
+          ? SECTION_HEIGHTS.purpose.desktop
+          : SECTION_HEIGHTS.purpose.mobile,
       }}
     >
       <div

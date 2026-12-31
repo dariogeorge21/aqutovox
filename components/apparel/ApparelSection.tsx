@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useMotion } from "@/components/MotionProvider";
+import { SECTION_HEIGHTS } from "@/lib/siteConfig";
 import {
   FEATURED_CARLO_PRODUCT,
   type ApparelProduct,
@@ -234,8 +235,8 @@ export function ApparelSection({
           height: reducedMotion
             ? "auto"
             : isMobile
-              ? "260vh"
-              : "340vh",
+              ? SECTION_HEIGHTS.apparel.mobile
+              : SECTION_HEIGHTS.apparel.desktop,
         }}
       >
         {/* Burgundy theme circular clip-path reveal from exact click origin (0.8s) */}

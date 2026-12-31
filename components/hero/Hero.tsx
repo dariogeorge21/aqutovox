@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMotion } from "@/components/MotionProvider";
+import { SECTION_HEIGHTS } from "@/lib/siteConfig";
 import { MagneticButton } from "@/components/MagneticButton";
 
 const HeroScene = dynamic(
@@ -261,8 +262,8 @@ export function Hero() {
         height: reducedMotion
           ? "100svh"
           : isStacked
-            ? "160vh"
-            : "220vh",
+            ? SECTION_HEIGHTS.hero.mobile
+            : SECTION_HEIGHTS.hero.desktop,
       }}
     >
       {/* Sticky stage — 100svh tall so mobile browser bar never causes jumps */}

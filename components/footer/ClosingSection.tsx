@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useMotion } from "@/components/MotionProvider";
+import { SECTION_HEIGHTS } from "@/lib/siteConfig";
 import { ClosingMessage } from "@/components/footer/ClosingMessage";
 import { APPAREL_ASSETS } from "@/lib/apparelAssets";
 
@@ -171,8 +172,8 @@ export function ClosingSection() {
         height: reducedMotion
           ? "100svh"
           : isMobile
-            ? "220vh"
-            : "260vh",
+            ? SECTION_HEIGHTS.closing.mobile
+            : SECTION_HEIGHTS.closing.desktop,
       }}
     >
       <div

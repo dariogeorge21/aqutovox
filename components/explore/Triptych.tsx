@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useMotion } from "@/components/MotionProvider";
+import { SECTION_HEIGHTS } from "@/lib/siteConfig";
 import { TriptychPanel, type PanelId } from "@/components/explore/TriptychPanel";
 import { CursorLabel } from "@/components/explore/CursorLabel";
 
@@ -246,7 +247,11 @@ export function Triptych() {
       aria-label="Explore collections"
       className="relative w-full bg-[#681F35] text-[#F7F2E9]"
       style={{
-        height: reducedMotion ? "auto" : isDesktop ? "280vh" : "300vh",
+        height: reducedMotion
+          ? "auto"
+          : isDesktop
+            ? SECTION_HEIGHTS.explore.desktop
+            : SECTION_HEIGHTS.explore.mobile,
       }}
     >
       <div

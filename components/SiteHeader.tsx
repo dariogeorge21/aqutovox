@@ -43,9 +43,9 @@ export function SiteHeader() {
   const openTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Track breakpoint (1024px and below use mobile header)
+  // Track unified breakpoint (>= 1024px desktop, < 1024px mobile)
   useEffect(() => {
-    const mqWidth = window.matchMedia("(min-width: 1025px)");
+    const mqWidth = window.matchMedia("(min-width: 1024px)");
     const mqHover = window.matchMedia("(hover: hover) and (pointer: fine)");
     const update = () => {
       setIsDesktop(mqWidth.matches);
@@ -286,12 +286,12 @@ export function SiteHeader() {
               : "height 0.35s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.25s ease",
           }}
         >
-          <div className="w-full h-full flex items-center justify-center px-[20px] min-[1025px]:px-[64px]">
+          <div className="w-full h-full flex items-center justify-center px-[20px] min-[1024px]:px-[64px]">
             <p className="font-body text-[13px] leading-none text-[#F7F2E9] m-0 text-center">
-              <span className="hidden min-[1025px]:inline">
+              <span className="hidden min-[1024px]:inline">
                 {ANNOUNCEMENT_DESKTOP}
               </span>
-              <span className="min-[1025px]:hidden">{ANNOUNCEMENT_MOBILE}</span>
+              <span className="min-[1024px]:hidden">{ANNOUNCEMENT_MOBILE}</span>
             </p>
           </div>
         </div>
@@ -316,7 +316,7 @@ export function SiteHeader() {
           }}
         >
           {/* Desktop layout (>= 1025px) */}
-          <div className="hidden min-[1025px]:grid w-full h-full px-[64px] grid-cols-[1fr_auto_1fr] items-center">
+          <div className="hidden min-[1024px]:grid w-full h-full px-[64px] grid-cols-[1fr_auto_1fr] items-center">
             {/* Left links */}
             <nav
               aria-label="Primary navigation"
@@ -410,7 +410,7 @@ export function SiteHeader() {
           </div>
 
           {/* Mobile & Tablet layout (<= 1024px) */}
-          <div className="min-[1025px]:hidden w-full h-full px-[20px] flex items-center justify-between">
+          <div className="min-[1024px]:hidden w-full h-full px-[20px] flex items-center justify-between">
             <Link
               href="/"
               aria-label="AQUTOVOX home"
@@ -486,7 +486,7 @@ export function SiteHeader() {
           {/* Single 6px gold active square gliding between desktop links */}
           <span
             aria-hidden="true"
-            className="hidden min-[1025px]:block pointer-events-none absolute bottom-[18px] w-[6px] h-[6px] bg-[#C8963E]"
+            className="hidden min-[1024px]:block pointer-events-none absolute bottom-[18px] w-[6px] h-[6px] bg-[#C8963E]"
             style={{
               left: 0,
               transform: `translate3d(${indicatorStyle.left}px, ${scrolled ? "8px" : "0px"}, 0)`,

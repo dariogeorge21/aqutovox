@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
 import { useMotion } from "@/components/MotionProvider";
+import { SECTION_HEIGHTS } from "@/lib/siteConfig";
 import { DetailCaption } from "@/components/accessories/DetailCaption";
 
 const WordmarkScene = dynamic(
@@ -152,8 +153,8 @@ export function AccessoriesSection() {
         height: reducedMotion
           ? "100svh"
           : isMobile
-            ? "260vh"
-            : "320vh",
+            ? SECTION_HEIGHTS.accessories.mobile
+            : SECTION_HEIGHTS.accessories.desktop,
       }}
     >
       <div
