@@ -28,6 +28,17 @@ export const WALLPAPERS: WallpaperItem[] = [
     toneHex: "#120D0B",
   },
   {
+    id: "eucharist",
+    title: "Eucharist",
+    category: "Sacred Light",
+    src: "/images/explore/eucharist_wallpaper.jpg",
+    alt: "Dark candlelit Catholic Eucharist chalice and sacred Host glowing in golden light.",
+    width: 1344,
+    height: 756,
+    fileSizeBytes: 578239,
+    toneHex: "#120D0B",
+  },
+  {
     id: "candlelit-chapel",
     title: "Candlelit Chapel",
     category: "Sanctuary",
