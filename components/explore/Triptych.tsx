@@ -199,12 +199,12 @@ export function Triptych() {
   // 0..10% closed, 10..45% doors open to flat, 45..80% open/still, 80..100% apparel exit to cream
   const openRaw = reducedMotion ? 1 : (progress - 0.1) / 0.35;
   const openEased = easeDoorHeavy(openRaw);
-  const wingAngle = 179 * (1 - openEased); // 179° closed -> 0° flat
-  const shadeOpacity = (1 - openEased) * 0.55;
+  const wingAngle = 180 * (1 - openEased); // 180° exact closed -> 0° exact flat
+  const shadeOpacity = (1 - openEased) * 0.52;
   const wallpaperScale = 1 + (1 - openEased) * 0.12;
   const lightStripOpacity =
     progress < 0.08
-      ? 0.55
+      ? 0.65
       : progress < 0.45
         ? Math.max(0, (1 - openEased) * 0.85)
         : 0;
@@ -217,10 +217,13 @@ export function Triptych() {
   const exitEased = exitT * exitT * (3 - 2 * exitT);
   const entryLift = reducedMotion ? 0 : Math.max(0, 1 - progress / 0.12) * 80;
 
-  // Desktop column shares: 25/50/25 default, active 60/20/20 or 20/60/20 or 20/20/60
+  // Only allow accordion flex-grow changes while completely open (45..80%)
+  // When closed or opening/closing, force exact 1:2:1 (25%/50%/25%) so doors always cover 100%
+  const isFlatOpen = reducedMotion || (openEased >= 0.999 && exitEased === 0);
+  const effectiveActive = isFlatOpen ? activePanel : null;
   const getFlexGrow = (panel: PanelId) => {
-    if (!activePanel) return panel === "wallpapers" ? 2 : 1;
-    return activePanel === panel ? 3 : 1;
+    if (!effectiveActive) return panel === "wallpapers" ? 2 : 1;
+    return effectiveActive === panel ? 3 : 1;
   };
 
   // --- Mobile scroll curves (vertical 3-panel fold) ---
@@ -293,7 +296,6 @@ export function Triptych() {
             className="w-full flex-1 flex items-center justify-center relative"
             style={{
               perspective: reducedMotion ? "none" : "1800px",
-              transform: `translate3d(0, ${entryLift.toFixed(1)}px, 0)`,
             }}
           >
             <div
@@ -302,7 +304,7 @@ export function Triptych() {
                 transformStyle: reducedMotion ? "flat" : "preserve-3d",
                 transform: reducedMotion
                   ? "none"
-                  : `rotateX(${velocityTilt.toFixed(2)}deg)`,
+                  : `translate3d(0, ${entryLift.toFixed(1)}px, 0) rotateX(${(isFlatOpen ? velocityTilt : 0).toFixed(2)}deg)`,
                 willChange: nearScreen ? "transform" : "auto",
               }}
             >
@@ -325,6 +327,7 @@ export function Triptych() {
                 className="relative h-full z-20"
                 style={{
                   flexGrow: exitEased > 0.01 ? 10 : getFlexGrow("apparel"),
+                  flexShrink: 0,
                   flexBasis: 0,
                   transformOrigin: "right center",
                   transformStyle: reducedMotion ? "flat" : "preserve-3d",
@@ -332,9 +335,9 @@ export function Triptych() {
                     ? "none"
                     : exitEased > 0.01
                       ? "translateZ(2px)"
-                      : `rotateY(${wingAngle.toFixed(2)}deg) translateZ(1px)`,
+                      : `rotateY(${wingAngle.toFixed(2)}deg)`,
                   transition:
-                    openEased >= 0.99 && exitEased === 0 && !reducedMotion
+                    isFlatOpen && !reducedMotion
                       ? "flex-grow 0.7s cubic-bezier(0.65, 0, 0.35, 1)"
                       : "none",
                 }}
@@ -349,10 +352,10 @@ export function Triptych() {
                 >
                   <TriptychPanel
                     id="apparel"
-                    active={activePanel === "apparel"}
+                    active={effectiveActive === "apparel"}
                     isDesktop={true}
                     reducedMotion={reducedMotion}
-                    drift={activePanel === "apparel" ? drift : { x: 0, y: 0 }}
+                    drift={effectiveActive === "apparel" ? drift : { x: 0, y: 0 }}
                     expandProgress={exitEased}
                     onEnter={() => handlePanelEnter("apparel")}
                     onLeave={handlePanelLeave}
@@ -368,13 +371,13 @@ export function Triptych() {
                   />
                 </div>
 
-                {/* Outer closed door face (#501729 + inset gold border) */}
+                {/* Outer closed door face (#501729 + inset gold border, slight Z offset to prevent flicker) */}
                 {!reducedMotion && (
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-[#501729] p-[16px]"
+                    className="absolute -inset-x-[1px] inset-y-0 bg-[#501729] p-[16px]"
                     style={{
-                      transform: "rotateY(180deg)",
+                      transform: "rotateY(180deg) translateZ(2px)",
                       backfaceVisibility: "hidden",
                       WebkitBackfaceVisibility: "hidden",
                     }}
@@ -389,21 +392,25 @@ export function Triptych() {
                 className="relative h-full z-10 overflow-hidden"
                 style={{
                   flexGrow: exitEased > 0.01 ? 0.001 : getFlexGrow("wallpapers"),
+                  flexShrink: 0,
                   flexBasis: 0,
                   opacity: Math.max(0, 1 - exitEased * 2),
-                  transform: `translate3d(${(exitEased * 480).toFixed(1)}px, 0, 0)`,
+                  transform:
+                    exitEased > 0.01
+                      ? `translate3d(${(exitEased * 480).toFixed(1)}px, 0, -2px)`
+                      : "translateZ(-2px)",
                   transition:
-                    openEased >= 0.99 && exitEased === 0 && !reducedMotion
+                    isFlatOpen && !reducedMotion
                       ? "flex-grow 0.7s cubic-bezier(0.65, 0, 0.35, 1)"
                       : "none",
                 }}
               >
                 <TriptychPanel
                   id="wallpapers"
-                  active={activePanel === "wallpapers"}
+                  active={effectiveActive === "wallpapers"}
                   isDesktop={true}
                   reducedMotion={reducedMotion}
-                  drift={activePanel === "wallpapers" ? drift : { x: 0, y: 0 }}
+                  drift={effectiveActive === "wallpapers" ? drift : { x: 0, y: 0 }}
                   wallpaperScale={wallpaperScale}
                   onEnter={() => handlePanelEnter("wallpapers")}
                   onLeave={handlePanelLeave}
@@ -418,6 +425,7 @@ export function Triptych() {
                 className="relative h-full z-20"
                 style={{
                   flexGrow: exitEased > 0.01 ? 0.001 : getFlexGrow("accessories"),
+                  flexShrink: 0,
                   flexBasis: 0,
                   opacity: Math.max(0, 1 - exitEased * 2),
                   transformOrigin: "left center",
@@ -426,9 +434,9 @@ export function Triptych() {
                     ? "none"
                     : exitEased > 0.01
                       ? `translate3d(${(exitEased * 560).toFixed(1)}px, 0, 0)`
-                      : `rotateY(${(-wingAngle).toFixed(2)}deg) translateZ(2px)`,
+                      : `rotateY(${(-wingAngle).toFixed(2)}deg)`,
                   transition:
-                    openEased >= 0.99 && exitEased === 0 && !reducedMotion
+                    isFlatOpen && !reducedMotion
                       ? "flex-grow 0.7s cubic-bezier(0.65, 0, 0.35, 1)"
                       : "none",
                 }}
@@ -443,7 +451,7 @@ export function Triptych() {
                 >
                   <TriptychPanel
                     id="accessories"
-                    active={activePanel === "accessories"}
+                    active={effectiveActive === "accessories"}
                     isDesktop={true}
                     reducedMotion={reducedMotion}
                     onEnter={() => handlePanelEnter("accessories")}
@@ -459,13 +467,13 @@ export function Triptych() {
                   />
                 </div>
 
-                {/* Outer closed door face (#501729 + inset gold border) */}
+                {/* Outer closed door face (#501729 + inset gold border, slight Z offset to prevent flicker) */}
                 {!reducedMotion && (
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-[#501729] p-[16px]"
+                    className="absolute -inset-x-[1px] inset-y-0 bg-[#501729] p-[16px]"
                     style={{
-                      transform: "rotateY(180deg)",
+                      transform: "rotateY(180deg) translateZ(3px)",
                       backfaceVisibility: "hidden",
                       WebkitBackfaceVisibility: "hidden",
                     }}
