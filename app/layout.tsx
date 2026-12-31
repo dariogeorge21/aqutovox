@@ -5,6 +5,7 @@ import { MotionProvider } from "@/components/MotionProvider";
 import { CanvasManagerProvider } from "@/components/CanvasManager";
 import { SiteHeader } from "@/components/SiteHeader";
 import { OpeningSequence } from "@/components/OpeningSequence";
+import { DebugOverlay } from "@/components/DebugOverlay";
 import {
   SITE_URL,
   SITE_NAME,
@@ -104,6 +105,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <main id="main-content" tabIndex={-1} className="flex-1 w-full overflow-x-clip focus:outline-none">
               {children}
             </main>
+            {process.env.NODE_ENV === "development" && <DebugOverlay />}
           </MotionProvider>
         </CanvasManagerProvider>
       </body>
