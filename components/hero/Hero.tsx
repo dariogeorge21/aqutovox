@@ -44,6 +44,8 @@ export function Hero() {
   const copyRef = useRef<HTMLParagraphElement>(null);
   const ctasRef = useRef<HTMLDivElement>(null);
   const fallbackFillRef = useRef<HTMLDivElement>(null);
+  const finalBurgundyRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   const entranceRef = useRef(0);
   const scrollRef = useRef(0);
@@ -220,6 +222,17 @@ export function Hero() {
           fallbackFillRef.current.style.opacity = fillT.toFixed(3);
         }
 
+        // 88% -> 95%: Guarantee plain solid burgundy #681F35 across entire viewport (incl. ultrawide)
+        if (finalBurgundyRef.current) {
+          const settleT = Math.max(0, Math.min(1, (progress - 0.86) / 0.08));
+          finalBurgundyRef.current.style.opacity = settleT.toFixed(3);
+        }
+
+        // At 100%, disable pointer events on outgoing Hero stage so it never blocks Explore below
+        if (stageRef.current) {
+          stageRef.current.style.pointerEvents = progress >= 0.99 ? "none" : "auto";
+        }
+
         // Switch --bg & header colour to burgundy when pixel fill reaches header
         const headerIsBurgundy = progress >= 0.78 && rect.bottom > 0;
         if (headerIsBurgundy !== lastHeaderBurgundy && rect.top <= 0) {
@@ -268,6 +281,7 @@ export function Hero() {
     >
       {/* Sticky stage — 100svh tall so mobile browser bar never causes jumps */}
       <div
+        ref={stageRef}
         className={`w-full h-[100svh] overflow-hidden bg-[#120D0B] ${
           reducedMotion ? "relative" : "sticky top-0"
         }`}
@@ -339,6 +353,16 @@ export function Hero() {
           />
         )}
 
+        {/* Solid burgundy handover layer (92-100%) matching Section 3 Explore first frame exactly */}
+        {!reducedMotion && (
+          <div
+            ref={finalBurgundyRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[25] bg-[#681F35]"
+            style={{ opacity: 0 }}
+          />
+        )}
+
         {/* ============================================================
             REAL HTML TYPOGRAPHY & CONTROLS ABOVE CANVAS (visible w/o JS)
             ============================================================ */}
@@ -359,7 +383,7 @@ export function Hero() {
                 </p>
                 <h1
                   className="font-headline font-normal text-[#F7F2E9] tracking-normal m-0 leading-[1.04]"
-                  style={{ fontSize: "clamp(64px, 6.1vw, 120px)" }}
+                  style={{ fontSize: "clamp(48px, min(6.1vw, 10.5svh), 120px)" }}
                 >
                   <span className="sr-only">Faith meets creativity.</span>
                   <span aria-hidden="true" className="block overflow-hidden">
@@ -376,7 +400,7 @@ export function Hero() {
               >
                 <span
                   className="font-headline font-normal text-[#F7F2E9] tracking-normal block leading-[1.04]"
-                  style={{ fontSize: "clamp(64px, 6.1vw, 120px)" }}
+                  style={{ fontSize: "clamp(48px, min(6.1vw, 10.5svh), 120px)" }}
                 >
                   creativity.
                 </span>
