@@ -30,10 +30,10 @@ export function DetailCaption({
     >
       <div className="overflow-hidden">
         <p
-          className={`font-headline font-normal text-[#681F35] m-0 tracking-normal ${
+          className={`inline-block font-headline font-normal text-[#F7F2E9] m-0 tracking-normal bg-[#120D0B]/78 backdrop-blur-md px-5 py-3 border-b-2 border-[#C8963E] ${
             isMobile
-              ? "text-[40px] leading-[1.08]"
-              : "text-[60px] min-[1400px]:text-[72px] leading-[1.02]"
+              ? "text-[36px] leading-[1.1]"
+              : "text-[52px] min-[1400px]:text-[64px] leading-[1.05]"
           }`}
           style={{
             transform: active ? "translate3d(0, 0%, 0)" : "translate3d(0, -108%, 0)",
