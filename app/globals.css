@@ -181,6 +181,90 @@ body {
   transform: scale(0.97);
 }
 
+/* Cream CTA button ("Explore collection") with uneven gold square hover sweep */
+.magnetic-btn-cream {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 0 24px;
+  background-color: var(--color-cream);
+  color: var(--color-burgundy);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.15s var(--ease-enter);
+}
+
+@media (min-width: 1025px) {
+  .magnetic-btn-cream {
+    height: 56px;
+    padding: 0 32px;
+  }
+}
+
+.gold-step-col {
+  transform: scaleY(0);
+  transform-origin: bottom left;
+  transition: transform 0.22s var(--ease-enter);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .magnetic-btn-cream:hover .gold-step-col {
+    transform: scaleY(1);
+  }
+}
+
+.magnetic-btn-cream:active {
+  transform: scale(0.97);
+}
+
+/* "Digital art" underline redraws from left to right in 0.4s */
+.hero-underline-link {
+  position: relative;
+  display: inline-block;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--color-cream);
+  text-decoration: none;
+  padding-bottom: 4px;
+}
+
+.hero-underline-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: var(--color-gold);
+  transform-origin: left center;
+  transform: scaleX(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero-underline-link:hover::after,
+  .hero-underline-link:focus-visible::after {
+    animation: redrawUnderline 0.4s var(--ease-enter) forwards;
+  }
+}
+
+@keyframes redrawUnderline {
+  0% {
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+  100% {
+    transform-origin: left center;
+    transform: scaleX(1);
+  }
+}
+
 /* CSS pixel-mask fallback for NavPreview image swap */
 @keyframes pixelMaskReveal {
   0% {

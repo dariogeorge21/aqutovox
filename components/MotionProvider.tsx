@@ -11,6 +11,8 @@ gsap.registerPlugin(ScrollTrigger);
 interface MotionContextValue {
   lenis: Lenis | null;
   reducedMotion: boolean;
+  openingDone: boolean;
+  markOpeningDone: () => void;
   scrollVelocity: React.MutableRefObject<number>;
   scrollTo: (target: string | number | HTMLElement, options?: { offset?: number; immediate?: boolean }) => void;
 }
@@ -18,6 +20,8 @@ interface MotionContextValue {
 const MotionContext = createContext<MotionContextValue>({
   lenis: null,
   reducedMotion: false,
+  openingDone: false,
+  markOpeningDone: () => {},
   scrollVelocity: { current: 0 },
   scrollTo: () => {},
 });
@@ -75,8 +79,10 @@ function lerpRgb(a: string, b: string, t: number): [number, number, number] {
 export function MotionProvider({ children }: { children: React.ReactNode }) {
   const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [openingDone, setOpeningDone] = useState(false);
   const scrollVelocityRef = useRef(0);
   const lenisRef = useRef<Lenis | null>(null);
+  const markOpeningDone = () => setOpeningDone(true);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -175,6 +181,10 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     for (let i = 1; i < sections.length; i++) {
       const prev = sections[i - 1];
       const curr = sections[i];
+      // Disable default colour blend when boundary opts out (e.g., hero -> burgundy shader transition)
+      if (prev.dataset.blend === "off" || curr.dataset.blend === "off") {
+        continue;
+      }
       const fromTheme =
         THEME_COLORS[prev.dataset.theme || "night"] || THEME_COLORS.night;
       const toTheme =
@@ -234,6 +244,8 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
       value={{
         lenis: lenisInstance,
         reducedMotion,
+        openingDone,
+        markOpeningDone,
         scrollVelocity: scrollVelocityRef,
         scrollTo,
       }}

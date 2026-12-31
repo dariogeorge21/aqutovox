@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { Flip } from "gsap/Flip";
+import { useMotion } from "@/components/MotionProvider";
 
 gsap.registerPlugin(Flip);
 
@@ -31,6 +32,7 @@ interface OpeningSequenceProps {
 }
 
 export function OpeningSequence({ onFinished }: OpeningSequenceProps) {
+  const { markOpeningDone } = useMotion();
   const [active, setActive] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [phase, setPhase] = useState<"scene" | "flip" | "done">("scene");
@@ -70,13 +72,15 @@ export function OpeningSequence({ onFinished }: OpeningSequenceProps) {
 
     setPhase("done");
     setActive(false);
+    markOpeningDone();
     onFinished?.();
-  }, [onFinished]);
+  }, [onFinished, markOpeningDone]);
 
   useEffect(() => {
     // Check reduced motion first
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
+      markOpeningDone();
       onFinished?.();
       return;
     }
@@ -89,12 +93,14 @@ export function OpeningSequence({ onFinished }: OpeningSequenceProps) {
       played = false;
     }
     if (played) {
+      markOpeningDone();
       onFinished?.();
       return;
     }
 
     // Check WebGL availability
     if (!isWebGLAvailable()) {
+      markOpeningDone();
       onFinished?.();
       return;
     }

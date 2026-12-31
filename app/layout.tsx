@@ -34,7 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <MotionProvider>
           <OpeningSequence />
           <SiteHeader />
-          <main id="main-content" className="flex-1 w-full">
+          <main id="main-content" className="flex-1 w-full overflow-x-clip">
             {children}
           </main>
         </MotionProvider>
