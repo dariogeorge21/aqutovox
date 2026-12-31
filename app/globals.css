@@ -325,3 +325,15 @@ body {
   60% { transform: translateX(-3px); }
   100% { transform: translateX(0); }
 }
+
+/* Gentle quiet candle flicker for 404 page (zero WebGL) */
+@keyframes candleFlicker {
+  0%, 100% { transform: scaleY(1) translateY(0); opacity: 0.96; }
+  30% { transform: scaleY(1.06) translateY(-1px); opacity: 1; }
+  65% { transform: scaleY(0.95) translateY(1px); opacity: 0.9; }
+}
+
+.candle-flame {
+  transform-origin: 40px 48px;
+  animation: candleFlicker 3.2s ease-in-out infinite;
+}
