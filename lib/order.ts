@@ -1,3 +1,5 @@
+import { APPAREL_ASSETS } from "@/lib/apparelAssets";
+
 export type ShirtColour = "Cream" | "Black";
 export type ShirtSize = "S" | "M" | "L" | "XL" | "XXL";
 
@@ -60,6 +62,7 @@ export const FEATURED_CARLO_PRODUCT: ApparelProduct = {
   sizes: ["S", "M", "L", "XL", "XXL"],
   unavailableSizes: {},
   images: {
-    Cream: "/tee/cream-front.png",
+    Cream: APPAREL_ASSETS.shirts.Cream,
+    Black: APPAREL_ASSETS.shirts.Black,
   },
 };
