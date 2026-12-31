@@ -127,11 +127,14 @@ function HeroSceneContent({
         decay={2}
       />
 
-      {/* Quiet warm rim light from top-right */}
+      {/* Quiet warm rim light from top-right with soft shadow mapping */}
       <directionalLight
         position={[4, 5, 2]}
-        intensity={1.1}
+        intensity={1.15}
         color="#F5D399"
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0005}
       />
 
       <LightBeams
@@ -176,6 +179,7 @@ export function HeroScene({
 }: HeroSceneProps) {
   return (
     <Canvas
+      shadows
       dpr={isMobile ? [1, 1.5] : [1, 2]}
       frameloop={paused ? "never" : "always"}
       camera={{ position: [0, isStacked ? 0.15 : 0.38, isStacked ? 9.2 : 8.55], fov: 42, near: 0.1, far: 40 }}

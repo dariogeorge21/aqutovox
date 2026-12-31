@@ -45,11 +45,20 @@ function SymbolPixels({
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const tempColor = useMemo(() => new THREE.Color(), []);
 
-  const geometry = useMemo(() => new THREE.PlaneGeometry(squareSize, squareSize), [squareSize]);
+  const geometry = useMemo(() => {
+    const g = new THREE.OctahedronGeometry(squareSize * 0.62, 0);
+    g.scale(0.95, 1.25, 0.95);
+    return g;
+  }, [squareSize]);
   const material = useMemo(
     () =>
-      new THREE.MeshBasicMaterial({
+      new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
+        emissive: new THREE.Color("#C8963E"),
+        emissiveIntensity: 0.42,
+        metalness: 0.85,
+        roughness: 0.25,
+        clearcoat: 0.5,
         transparent: true,
         opacity: 1,
         depthWrite: false,
@@ -184,6 +193,8 @@ function SymbolPixels({
 
   return (
     <group>
+      <ambientLight intensity={0.75} color="#fff6e6" />
+      <directionalLight position={[4, 5, 4]} intensity={1.35} color="#ffe3b0" />
       <instancedMesh
         ref={meshRef}
         args={[geometry, material, pixels.length]}

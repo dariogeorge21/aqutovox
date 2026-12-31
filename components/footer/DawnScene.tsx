@@ -40,14 +40,20 @@ function DawnParticles({
   const tempColor = useMemo(() => new THREE.Color(), []);
   const readyFiredRef = useRef(false);
 
-  const geo = useMemo(
-    () => new THREE.PlaneGeometry(squareSize, squareSize),
-    [squareSize]
-  );
+  const geo = useMemo(() => {
+    const g = new THREE.OctahedronGeometry(squareSize * 0.58, 0);
+    g.scale(0.95, 1.2, 0.95);
+    return g;
+  }, [squareSize]);
   const mat = useMemo(
     () =>
-      new THREE.MeshBasicMaterial({
+      new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
+        emissive: new THREE.Color("#C8963E"),
+        emissiveIntensity: 0.35,
+        metalness: 0.72,
+        roughness: 0.28,
+        clearcoat: 0.4,
         transparent: true,
         opacity: 1,
         depthWrite: false,
@@ -152,11 +158,15 @@ function DawnParticles({
   });
 
   return (
-    <instancedMesh
-      ref={meshRef}
-      args={[geo, mat, points.length]}
-      frustumCulled={false}
-    />
+    <group>
+      <ambientLight intensity={0.85} color="#fff7ea" />
+      <directionalLight position={[-3, 5, 4]} intensity={1.15} color="#ffe7bf" />
+      <instancedMesh
+        ref={meshRef}
+        args={[geo, mat, points.length]}
+        frustumCulled={false}
+      />
+    </group>
   );
 }
 

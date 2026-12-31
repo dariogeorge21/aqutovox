@@ -7,6 +7,7 @@ import {
   createGoldRoughnessTexture,
   createHostTexture,
 } from "@/components/hero/monstranceMaterials";
+import { createBrushedBumpTexture } from "@/lib/proceduralTextures";
 
 export interface MonstranceProps {
   /** Shared ref controlling entrance lighting (0 = dark silhouette, 1 = fully lit) */
@@ -35,32 +36,44 @@ export function Monstrance({ entranceRef, scrollRef }: MonstranceProps) {
   const hostGlowRef = useRef<THREE.PointLight>(null);
 
   const roughnessMap = useMemo(() => createGoldRoughnessTexture(256), []);
+  const bumpMap = useMemo(() => createBrushedBumpTexture(256), []);
   const hostTexture = useMemo(() => createHostTexture(512), []);
 
-  // Primary antique gold material: metalness 1, roughness ~0.32, color #C8963E
+  // Primary antique gold PBR material: clearcoat, bumpMap, roughnessMap, subtle warm emissive
   const goldMaterial = useMemo(
     () =>
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhysicalMaterial({
         color: new THREE.Color("#C8963E"),
         metalness: 1.0,
-        roughness: 0.34,
+        roughness: 0.3,
         roughnessMap,
-        envMapIntensity: 1.25,
+        bumpMap,
+        bumpScale: 0.008,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.25,
+        emissive: new THREE.Color("#5A3B10"),
+        emissiveIntensity: 0.14,
+        envMapIntensity: 1.35,
       }),
-    [roughnessMap]
+    [roughnessMap, bumpMap]
   );
 
-  // Subtle dimmer gold for outer partial arc
+  // Subtle dimmer gold PBR for outer partial arc
   const arcMaterial = useMemo(
     () =>
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhysicalMaterial({
         color: new THREE.Color("#C8963E"),
         metalness: 0.95,
-        roughness: 0.38,
+        roughness: 0.36,
         roughnessMap,
-        envMapIntensity: 1.0,
+        bumpMap,
+        bumpScale: 0.006,
+        clearcoat: 0.25,
+        emissive: new THREE.Color("#4A300D"),
+        emissiveIntensity: 0.1,
+        envMapIntensity: 1.05,
       }),
-    [roughnessMap]
+    [roughnessMap, bumpMap]
   );
 
   // Solid Host material with fine engraved cross and warm subtle emissive light
@@ -203,6 +216,7 @@ export function Monstrance({ entranceRef, scrollRef }: MonstranceProps) {
   useEffect(() => {
     return () => {
       roughnessMap.dispose();
+      bumpMap.dispose();
       hostTexture.dispose();
       goldMaterial.dispose();
       arcMaterial.dispose();
@@ -314,6 +328,8 @@ export function Monstrance({ entranceRef, scrollRef }: MonstranceProps) {
       <instancedMesh
         ref={raysRef}
         args={[rayGeometry, goldMaterial, rayData.length]}
+        castShadow
+        receiveShadow
       />
 
       {/* Thin partial outer arc wrapping from lower-left clockwise over top-right */}
@@ -326,13 +342,13 @@ export function Monstrance({ entranceRef, scrollRef }: MonstranceProps) {
       </mesh>
 
       {/* Stem, ornate knot, and stepped base (LatheGeometry) */}
-      <mesh geometry={stemGeometry} material={goldMaterial} />
+      <mesh geometry={stemGeometry} material={goldMaterial} castShadow receiveShadow />
 
       {/* Grounded square stepped plinth cleanly under the circular lathe base */}
-      <mesh position={[0, -2.37, 0]} material={goldMaterial}>
+      <mesh position={[0, -2.37, 0]} material={goldMaterial} castShadow receiveShadow>
         <boxGeometry args={[1.44, 0.11, 0.96]} />
       </mesh>
-      <mesh position={[0, -2.26, 0]} material={goldMaterial}>
+      <mesh position={[0, -2.26, 0]} material={goldMaterial} castShadow receiveShadow>
         <boxGeometry args={[1.16, 0.11, 0.78]} />
       </mesh>
 
