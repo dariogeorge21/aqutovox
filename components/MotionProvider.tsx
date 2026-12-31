@@ -140,6 +140,20 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     };
   }, [reducedMotion]);
 
+  // Refresh ScrollTrigger cleanly after webfonts load, resize, or orientation change
+  useEffect(() => {
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("resize", refresh);
+    window.addEventListener("orientationchange", refresh);
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(refresh).catch(() => {});
+    }
+    return () => {
+      window.removeEventListener("resize", refresh);
+      window.removeEventListener("orientationchange", refresh);
+    };
+  }, []);
+
   // Colour blending across [data-theme] sections
   useEffect(() => {
     const root = document.documentElement;

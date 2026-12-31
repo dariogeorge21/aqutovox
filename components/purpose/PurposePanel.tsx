@@ -70,7 +70,14 @@ export function PurposePanel({
       {id === "opening" && (
         <>
           <div className="relative z-20 pt-[16px] min-[1024px]:pt-[40px] max-w-[1160px]">
-            <h2 className="font-headline font-normal text-[#F7F2E9] m-0 text-[40px] leading-[1.12] min-[1024px]:text-[72px] min-[1400px]:text-[88px] min-[1024px]:leading-[1.08]">
+            <h2
+              className="font-headline font-normal text-[#F7F2E9] m-0 text-[40px] leading-[1.12] min-[1024px]:leading-[1.08]"
+              style={
+                isDesktop
+                  ? { fontSize: "clamp(42px, min(5.8vw, 9.5svh), 88px)" }
+                  : undefined
+              }
+            >
               <span className="block">{PURPOSE_CONTENT.opening.headlineLine1}</span>
               <span className="block">{PURPOSE_CONTENT.opening.headlineLine2}</span>
             </h2>
@@ -98,7 +105,7 @@ export function PurposePanel({
               className="font-headline font-normal text-[#681F35] m-0 leading-none select-none"
               style={{
                 fontSize: isDesktop
-                  ? "clamp(140px, 19vw, 288px)"
+                  ? "clamp(96px, min(18vw, 24svh), 288px)"
                   : "clamp(54px, 16vw, 64px)",
               }}
             >
@@ -126,7 +133,7 @@ export function PurposePanel({
               className="font-headline font-normal text-[#F7F2E9] m-0 leading-none select-none whitespace-nowrap"
               style={{
                 fontSize: isDesktop
-                  ? "clamp(120px, 17vw, 260px)"
+                  ? "clamp(88px, min(16vw, 22svh), 260px)"
                   : "clamp(48px, 14.5vw, 64px)",
               }}
             >
@@ -198,7 +205,7 @@ export function PurposePanel({
               className="font-headline font-normal text-[#F7F2E9] m-0 leading-none select-none whitespace-nowrap"
               style={{
                 fontSize: isDesktop
-                  ? "clamp(120px, 17vw, 250px)"
+                  ? "clamp(88px, min(16vw, 22svh), 250px)"
                   : "clamp(46px, 13.5vw, 64px)",
               }}
             >
@@ -216,7 +223,14 @@ export function PurposePanel({
 
       {id === "closing" && (
         <div className="relative z-20 w-full h-full flex flex-col items-center justify-center text-center gap-8">
-          <h3 className="font-headline font-normal text-[#F7F2E9] m-0 text-[52px] leading-[1.05] min-[1024px]:text-[96px] min-[1400px]:text-[120px] max-w-[1000px]">
+          <h3
+            className="font-headline font-normal text-[#F7F2E9] m-0 text-[52px] leading-[1.05] max-w-[1000px]"
+            style={
+              isDesktop
+                ? { fontSize: "clamp(52px, min(8.2vw, 13.5svh), 120px)" }
+                : undefined
+            }
+          >
             {PURPOSE_CONTENT.closing.headline}
           </h3>
 

@@ -294,7 +294,7 @@ export function ApparelSection({
               style={
                 isMobile
                   ? undefined
-                  : { fontSize: "clamp(96px, 11.8vw, 176px)" }
+                  : { fontSize: "clamp(64px, min(11.4vw, 18svh), 176px)" }
               }
             >
               Wear your faith.
@@ -417,10 +417,10 @@ export function ApparelSection({
             </p>
           </div>
 
-          {/* Desktop Order Panel (slides in from right at 74–84% scroll) */}
+          {/* Desktop Order Panel (slides in from right at 74–84% scroll, bounded safely for short laptops) */}
           {!isMobile && (
             <div
-              className="absolute z-30 right-[64px] top-1/2 -translate-y-1/2 w-full max-w-[440px]"
+              className="absolute z-30 right-[64px] top-1/2 w-full max-w-[440px] max-h-[calc(100svh-112px)] overflow-y-auto pt-4"
               style={{
                 opacity: orderOpenDesktop ? 1 : 0,
                 pointerEvents: orderOpenDesktop ? "auto" : "none",

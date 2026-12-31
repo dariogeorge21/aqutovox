@@ -31,10 +31,13 @@ export function ClosingMessage({
   return (
     <h2
       className={`font-headline font-normal text-[#681F35] m-0 leading-none tracking-normal ${
-        isMobile
-          ? "text-[52px] text-center"
-          : "text-[76px] min-[1400px]:text-[104px] text-left"
+        isMobile ? "text-[52px] text-center" : "text-left"
       }`}
+      style={
+        isMobile
+          ? undefined
+          : { fontSize: "clamp(52px, min(7.2vw, 12.5svh), 104px)" }
+      }
     >
       {lines.map((line) => (
         <span key={line.text} className="block overflow-hidden pb-[0.06em]">
