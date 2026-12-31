@@ -68,12 +68,17 @@ export function ProgressRay({ headerHidden, isDesktop }: ProgressRayProps) {
         currentSpread += (targetSpread - currentSpread) * 0.14;
         if (currentSpread < 0.05) currentSpread = 0;
 
+        // As reader nears the end of the page (92% -> 100%), loose squares join the line one by one
+        const joinT = Math.max(0, Math.min(1, (progress - 0.92) / 0.08));
         squareRefs.current.forEach((sq, i) => {
           if (!sq) return;
-          const xPush = currentSpread * (0.35 + i * 0.22);
+          const threshold = i / Math.max(1, squares.length);
+          const localJoin = Math.max(0, Math.min(1, (joinT - threshold * 0.5) / 0.5));
+          const xPush = currentSpread * (0.35 + i * 0.22) * (1 - localJoin);
           const yPush =
-            currentSpread * (i % 2 === 0 ? -0.32 : 0.18) * (headerHidden ? -1 : 1);
+            currentSpread * (i % 2 === 0 ? -0.32 : 0.18) * (headerHidden ? -1 : 1) * (1 - localJoin);
           sq.style.transform = `translate3d(${xPush.toFixed(2)}px, ${yPush.toFixed(2)}px, 0)`;
+          sq.style.opacity = `${(1 - localJoin).toFixed(3)}`;
         });
       }
 

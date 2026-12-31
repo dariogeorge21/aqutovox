@@ -3,6 +3,8 @@ import { ExploreSection } from "@/components/explore/ExploreSection";
 import { ApparelSection } from "@/components/apparel/ApparelSection";
 import { AccessoriesSection } from "@/components/accessories/AccessoriesSection";
 import { PurposeSection } from "@/components/purpose/PurposeSection";
+import { ClosingSection } from "@/components/footer/ClosingSection";
+import { SiteFooter } from "@/components/footer/SiteFooter";
 
 export default function Home() {
   return (
@@ -21,12 +23,12 @@ export default function Home() {
       {/* Section 6 (Purpose horizontal gallery world) */}
       <PurposeSection />
 
-      {/* Next section anchor below (candle black matches Section 6 closing panel exactly) */}
+      {/* Section 7 anchor placeholder (candle black -> burgundy seam into Dawn) */}
       <section
         id="wallpapers"
-        data-theme="night"
+        data-theme="burgundy"
         aria-label="Wallpapers section"
-        className="w-full min-h-[90vh] bg-[#120D0B] text-[#F7F2E9] flex items-center px-[20px] min-[1025px]:px-[64px]"
+        className="w-full min-h-[70vh] bg-[#681F35] text-[#F7F2E9] flex items-center px-[20px] min-[1025px]:px-[64px]"
       >
         <div className="max-w-xl">
           <h2 className="font-headline text-[40px] leading-[48px] text-[#F7F2E9] font-normal m-0">
@@ -37,6 +39,10 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      {/* Section 8 (Closing sunrise + particle portrait + footer) */}
+      <ClosingSection />
+      <SiteFooter />
     </>
   );
 }
