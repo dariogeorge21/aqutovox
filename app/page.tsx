@@ -1,6 +1,7 @@
 import { Hero } from "@/components/hero/Hero";
 import { ExploreSection } from "@/components/explore/ExploreSection";
 import { ApparelSection } from "@/components/apparel/ApparelSection";
+import { AccessoriesSection } from "@/components/accessories/AccessoriesSection";
 
 export default function Home() {
   return (
@@ -13,34 +14,21 @@ export default function Home() {
       {/* Section 4 (Apparel exhibition & ordering) */}
       <ApparelSection />
 
-      {/* Existing Accessories section below (mint theme for Section 4 exit blend) */}
-      <section
-        id="accessories"
-        data-theme="mint"
-        aria-label="Accessories section"
-        className="w-full min-h-[90vh] bg-[#8DD8D0] text-[#120D0B] flex items-center px-[20px] min-[1025px]:px-[64px]"
-      >
-        <div className="max-w-xl">
-          <h2 className="font-headline text-[40px] leading-[48px] text-[#120D0B] font-normal m-0">
-            Accessories
-          </h2>
-          <p className="font-body text-[18px] leading-[28px] text-[#120D0B] mt-4 mb-0">
-            Coming soon.
-          </p>
-        </div>
-      </section>
+      {/* Section 5 (Accessories 3D extruded wordmark tour) */}
+      <AccessoriesSection />
 
+      {/* Next section anchor below (teal theme for Section 5 exit blend) */}
       <section
         id="wallpapers"
-        data-theme="night"
+        data-theme="teal"
         aria-label="Wallpapers section"
-        className="w-full min-h-[90vh] flex items-center px-[20px] min-[1025px]:px-[64px]"
+        className="w-full min-h-[90vh] bg-[#164E50] text-[#F7F2E9] flex items-center px-[20px] min-[1025px]:px-[64px]"
       >
         <div className="max-w-xl">
-          <h2 className="font-headline text-[40px] leading-[48px] text-[var(--fg)] font-normal m-0">
+          <h2 className="font-headline text-[40px] leading-[48px] text-[#F7F2E9] font-normal m-0">
             Wallpapers
           </h2>
-          <p className="font-body text-[18px] leading-[28px] text-[var(--fg)] mt-4 mb-0">
+          <p className="font-body text-[18px] leading-[28px] text-[#F7F2E9] mt-4 mb-0">
             Inspiration for your screens.
           </p>
         </div>
