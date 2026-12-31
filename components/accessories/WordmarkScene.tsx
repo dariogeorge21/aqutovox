@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { createMatteStoneBumpTexture } from "@/lib/proceduralTextures";
 
 interface LetterEntry {
   id: string;
@@ -53,30 +54,44 @@ function WordmarkContent({
   const cursorOffsetRef = useRef({ x: 0, y: 0, press: 0 });
   const zOffsetsRef = useRef<Record<string, number>>({});
 
-  // Materials: matte burgundy faces (#681F35), darker sides (#501729), satin gold star (#C8963E)
+  // PBR Materials: matte velvet/stone burgundy faces, darker sides, emissive satin gold star
+  const bumpMap = useMemo(() => createMatteStoneBumpTexture(256), []);
   const mats = useMemo(() => {
-    const face = new THREE.MeshStandardMaterial({
+    const face = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color("#681F35"),
-      roughness: 0.78,
-      metalness: 0.04,
+      bumpMap,
+      bumpScale: 0.006,
+      roughness: 0.72,
+      metalness: 0.06,
+      sheen: 0.35,
+      sheenRoughness: 0.65,
+      sheenColor: new THREE.Color("#9B4760"),
     });
-    const side = new THREE.MeshStandardMaterial({
+    const side = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color("#501729"),
-      roughness: 0.85,
-      metalness: 0.04,
+      bumpMap,
+      bumpScale: 0.006,
+      roughness: 0.82,
+      metalness: 0.05,
     });
-    const goldFace = new THREE.MeshStandardMaterial({
+    const goldFace = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color("#C8963E"),
-      roughness: 0.34,
-      metalness: 0.75,
+      emissive: new THREE.Color("#E5A948"),
+      emissiveIntensity: 0.32,
+      roughness: 0.28,
+      metalness: 0.88,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.22,
     });
-    const goldSide = new THREE.MeshStandardMaterial({
+    const goldSide = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color("#9B7228"),
-      roughness: 0.42,
-      metalness: 0.7,
+      emissive: new THREE.Color("#7A5218"),
+      emissiveIntensity: 0.2,
+      roughness: 0.38,
+      metalness: 0.8,
     });
     return { face, side, goldFace, goldSide };
-  }, []);
+  }, [bumpMap]);
 
   useEffect(() => {
     let cancelled = false;
@@ -164,12 +179,13 @@ function WordmarkContent({
 
   useEffect(() => {
     return () => {
+      bumpMap.dispose();
       mats.face.dispose();
       mats.side.dispose();
       mats.goldFace.dispose();
       mats.goldSide.dispose();
     };
-  }, [mats]);
+  }, [mats, bumpMap]);
 
   // Helper to fetch letter center X dynamically
   const letterX = (id: string, fallback: number) =>
@@ -278,9 +294,16 @@ function WordmarkContent({
 
   return (
     <>
-      {/* One large soft light from upper left + even fill light (no bloom, no HDR env) */}
+      {/* Soft upper-left key light with shadow mapping + even fill */}
       <ambientLight intensity={0.78} color="#fff7eb" />
-      <directionalLight position={[-6, 8, 6]} intensity={1.35} color="#fff3e0" />
+      <directionalLight
+        position={[-6, 8, 6]}
+        intensity={1.4}
+        color="#fff3e0"
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0005}
+      />
       <directionalLight position={[5, -3, 4]} intensity={0.4} color="#f5e6d0" />
       <pointLight
         ref={starLightRef}
@@ -331,6 +354,7 @@ export function WordmarkScene({
 }: WordmarkSceneProps) {
   return (
     <Canvas
+      shadows
       dpr={isMobile ? [1, 1.5] : [1, 2]}
       frameloop={paused ? "never" : "always"}
       camera={{ position: [-4.4, 0, isMobile ? 2.1 : 1.45], fov: 38, near: 0.1, far: 40 }}

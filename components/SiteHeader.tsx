@@ -308,11 +308,13 @@ export function SiteHeader() {
               : scrolled
                 ? "56px"
                 : "64px",
-            backgroundColor: scrolled ? "var(--bg)" : "transparent",
+            backgroundColor: scrolled ? "color-mix(in srgb, var(--bg) 82%, transparent)" : "transparent",
+            backdropFilter: scrolled ? "blur(14px) saturate(135%)" : "none",
+            WebkitBackdropFilter: scrolled ? "blur(14px) saturate(135%)" : "none",
             color: "var(--fg)",
             transition: reducedMotion
               ? "background-color 0.2s ease"
-              : "height 0.35s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.3s ease",
+              : "height 0.35s cubic-bezier(0.65, 0, 0.35, 1), background-color 0.3s ease, backdrop-filter 0.3s ease",
           }}
         >
           {/* Desktop layout (>= 1025px) */}

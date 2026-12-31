@@ -87,9 +87,11 @@ export function NavPreview({
         pointerEvents: isOpen ? "auto" : "none",
         clipPath: isOpen ? "inset(0 0 0% 0)" : "inset(0 0 100% 0)",
         opacity: isOpen ? 1 : 0,
+        backdropFilter: isOpen ? "blur(16px) saturate(130%)" : "none",
+        WebkitBackdropFilter: isOpen ? "blur(16px) saturate(130%)" : "none",
         transition: reducedMotion
           ? "opacity 0.2s ease"
-          : "clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease",
+          : "clip-path 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, backdrop-filter 0.35s ease",
       }}
     >
       {activeItem && (

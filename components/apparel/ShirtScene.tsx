@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { APPAREL_ASSETS } from "@/lib/apparelAssets";
+import { createFabricWeaveTexture } from "@/lib/proceduralTextures";
 
 interface ShirtSceneContentProps {
   isMobile: boolean;
@@ -105,6 +106,7 @@ function ShirtSceneContent({
   ]);
 
   const shadowTex = useMemo(() => createContactShadowTexture(256), []);
+  const weaveBump = useMemo(() => createFabricWeaveTexture(256), []);
 
   // Gently curved, subdivided shirt plane (chest stays flat & still; sleeves/hem flex subtly)
   const { shirtGeo, basePositions } = useMemo(() => {
@@ -129,11 +131,12 @@ function ShirtSceneContent({
   useEffect(() => {
     return () => {
       shadowTex.dispose();
+      weaveBump.dispose();
       shirtGeo.dispose();
       artGeo.dispose();
       shadowGeo.dispose();
     };
-  }, [shadowTex, shirtGeo, artGeo, shadowGeo]);
+  }, [shadowTex, weaveBump, shirtGeo, artGeo, shadowGeo]);
 
   useFrame((state) => {
     if (!readyFiredRef.current) {
@@ -253,23 +256,31 @@ function ShirtSceneContent({
 
   return (
     <>
-      <ambientLight intensity={isDark ? 0.55 : 0.75} color="#fff7eb" />
+      <ambientLight intensity={isDark ? 0.52 : 0.72} color="#fff7eb" />
       <directionalLight
         position={[-4, 5, 5]}
-        intensity={isDark ? 0.85 : 1.05}
+        intensity={isDark ? 0.92 : 1.12}
         color="#fff3de"
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0005}
       />
       <directionalLight position={[4, -2, 3]} intensity={0.28} color="#f5e7d0" />
 
       <group ref={rootGroupRef} name="shirt-exhibition-root">
         {/* Replacement slot for future real tee.glb */}
         <group name="shirt-mesh-slot">
-          <mesh geometry={shirtGeo}>
-            <meshStandardMaterial
+          <mesh geometry={shirtGeo} castShadow receiveShadow>
+            <meshPhysicalMaterial
               map={shirtTex}
+              bumpMap={weaveBump}
+              bumpScale={0.012}
               transparent
-              roughness={0.94}
+              roughness={0.92}
               metalness={0.0}
+              sheen={0.55}
+              sheenRoughness={0.78}
+              sheenColor={isDark ? "#4A3A3A" : "#FFF8EC"}
               side={THREE.DoubleSide}
             />
           </mesh>
@@ -342,6 +353,7 @@ export function ShirtScene({
 }: ShirtSceneProps) {
   return (
     <Canvas
+      shadows
       dpr={isMobile ? [1, 1.5] : [1, 2]}
       frameloop={paused ? "never" : "always"}
       camera={{ position: [0, 0.02, isMobile ? 6.15 : 5.45], fov: 40, near: 0.1, far: 30 }}
