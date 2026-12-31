@@ -1,29 +1,27 @@
 import { Hero } from "@/components/hero/Hero";
+import { ExploreSection } from "@/components/explore/ExploreSection";
 
 export default function Home() {
   return (
     <>
       <Hero />
 
-      {/* Empty burgundy placeholder below hero until Section 3 exists */}
-      <section
-        data-theme="burgundy"
-        aria-label="Next section placeholder"
-        className="w-full h-screen bg-[#681F35]"
-      />
+      {/* Section 3 (Explore) replaces the burgundy placeholder */}
+      <ExploreSection />
 
-      {/* Section anchor targets past sticky hero so links land cleanly */}
+      {/* Existing Apparel section below (cream background matches Explore 100% exit) */}
       <section
         id="apparel"
-        data-theme="burgundy"
+        data-theme="cream"
+        data-blend="off"
         aria-label="Apparel section"
-        className="w-full min-h-[90vh] bg-[#681F35] flex items-center px-[20px] min-[1025px]:px-[64px]"
+        className="w-full min-h-[90vh] bg-[#F7F2E9] text-[#681F35] flex items-center px-[20px] min-[1025px]:px-[64px]"
       >
         <div className="max-w-xl">
-          <h2 className="font-headline text-[40px] leading-[48px] text-[#F7F2E9] font-normal m-0">
+          <h2 className="font-headline text-[40px] leading-[48px] text-[#681F35] font-normal m-0">
             Apparel
           </h2>
-          <p className="font-body text-[18px] leading-[28px] text-[#F7F2E9] mt-4 mb-0">
+          <p className="font-body text-[18px] leading-[28px] text-[#681F35] mt-4 mb-0">
             Wear what you believe.
           </p>
         </div>
@@ -31,7 +29,7 @@ export default function Home() {
 
       <section
         id="accessories"
-        data-theme="cream"
+        data-theme="teal"
         aria-label="Accessories section"
         className="w-full min-h-[90vh] flex items-center px-[20px] min-[1025px]:px-[64px]"
       >
@@ -47,7 +45,7 @@ export default function Home() {
 
       <section
         id="wallpapers"
-        data-theme="teal"
+        data-theme="night"
         aria-label="Wallpapers section"
         className="w-full min-h-[90vh] flex items-center px-[20px] min-[1025px]:px-[64px]"
       >
