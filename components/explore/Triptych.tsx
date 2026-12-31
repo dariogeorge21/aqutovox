@@ -19,8 +19,16 @@ function easeDoorHeavy(t: number): number {
 export function Triptych() {
   const { reducedMotion, scrollVelocity, scrollTo } = useMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const apparelWingRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: -200, y: -200 });
   const returnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const apparelInsetRef = useRef<{ top: number; right: number; bottom: number; left: number }>({
+    top: 160,
+    right: 980,
+    bottom: 60,
+    left: 64,
+  });
 
   const [isDesktop, setIsDesktop] = useState(true);
   const [canHover, setCanHover] = useState(false);
@@ -47,6 +55,29 @@ export function Triptych() {
       mqHover.removeEventListener("change", update);
     };
   }, []);
+
+  // Measure Apparel panel bounds for pixel-accurate inset() exit clip-path
+  const measureApparelBounds = useCallback(() => {
+    const stageEl = stageRef.current;
+    const wingEl = apparelWingRef.current;
+    if (!stageEl || !wingEl) return;
+    const sr = stageEl.getBoundingClientRect();
+    const wr = wingEl.getBoundingClientRect();
+    if (wr.width < 10 || wr.height < 10) return;
+    apparelInsetRef.current = {
+      top: Math.max(0, Math.round(wr.top - sr.top)),
+      right: Math.max(0, Math.round(sr.right - wr.right)),
+      bottom: Math.max(0, Math.round(sr.bottom - wr.bottom)),
+      left: Math.max(0, Math.round(wr.left - sr.left)),
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isDesktop || reducedMotion) return;
+    measureApparelBounds();
+    window.addEventListener("resize", measureApparelBounds);
+    return () => window.removeEventListener("resize", measureApparelBounds);
+  }, [isDesktop, reducedMotion, measureApparelBounds]);
 
   // Apply will-change only while near screen
   useEffect(() => {
@@ -97,9 +128,14 @@ export function Triptych() {
           setVelocityTilt(smoothedTilt);
         }
 
+        // Re-measure Apparel panel just before cream expansion begins (76%..82%)
+        if (isDesktop && p >= 0.74 && p <= 0.83) {
+          measureApparelBounds();
+        }
+
         // Switch --bg / --fg to cream when Apparel cream fill reaches header
         if (rect.top <= 0 && rect.bottom > 0) {
-          const isCream = p >= 0.92;
+          const isCream = p >= 0.9;
           if (isCream !== lastHeaderCream) {
             lastHeaderCream = isCream;
             document.documentElement.style.setProperty(
@@ -195,9 +231,9 @@ export function Triptych() {
     }
   };
 
-  // --- Desktop scroll curves ---
-  // 0..10% closed, 10..45% doors open to flat, 45..80% open/still, 80..100% apparel exit to cream
-  const openRaw = reducedMotion ? 1 : (progress - 0.1) / 0.35;
+  // Desktop scroll curves:
+  // 0..12% closed + rise, 12..45% doors open to flat, 45..78% open/accordion, 78..95% clip-path inset exit, 95..100% solid cream
+  const openRaw = reducedMotion ? 1 : (progress - 0.12) / 0.33;
   const openEased = easeDoorHeavy(openRaw);
   const wingAngle = 180 * (1 - openEased); // 180° exact closed -> 0° exact flat
   const shadeOpacity = (1 - openEased) * 0.52;
@@ -210,16 +246,24 @@ export function Triptych() {
         : 0;
   const lightStripWidth = 2 + openEased * 44;
 
-  // 80..100% exit curve
+  // 82..95% smooth pixel-accurate inset() cream expansion curve (no flex jumping)
   const exitT = reducedMotion
     ? 0
-    : Math.max(0, Math.min(1, (progress - 0.8) / 0.2));
+    : Math.max(0, Math.min(1, (progress - 0.82) / 0.13));
   const exitEased = exitT * exitT * (3 - 2 * exitT);
   const entryLift = reducedMotion ? 0 : Math.max(0, 1 - progress / 0.12) * 80;
 
-  // Only allow accordion flex-grow changes while completely open (45..80%)
-  // When closed or opening/closing, force exact 1:2:1 (25%/50%/25%) so doors always cover 100%
-  const isFlatOpen = reducedMotion || (openEased >= 0.999 && exitEased === 0);
+  // Interpolated pixel clip-path for the full-viewport cream exit layer
+  const ai = apparelInsetRef.current;
+  const clipTop = (ai.top * (1 - exitEased)).toFixed(1);
+  const clipRight = (ai.right * (1 - exitEased)).toFixed(1);
+  const clipBottom = (ai.bottom * (1 - exitEased)).toFixed(1);
+  const clipLeft = (ai.left * (1 - exitEased)).toFixed(1);
+  const creamHex =
+    exitEased < 0.5 ? "#FAE7D5" : "#F7F2E9";
+
+  // Only allow accordion flex-grow changes while completely open (45..78%)
+  const isFlatOpen = reducedMotion || (openEased >= 0.999 && progress <= 0.78);
   const effectiveActive = isFlatOpen ? activePanel : null;
   const getFlexGrow = (panel: PanelId) => {
     if (!effectiveActive) return panel === "wallpapers" ? 2 : 1;
@@ -258,11 +302,12 @@ export function Triptych() {
       }}
     >
       <div
+        ref={stageRef}
         className={`w-full overflow-hidden bg-[#681F35] ${
           reducedMotion
             ? "relative py-[64px]"
             : "sticky top-0 h-[100svh]"
-        } flex flex-col justify-between px-[20px] min-[1024px]:px-[64px] pt-[76px] min-[1024px]:pt-[84px] pb-[28px] min-[1024px]:pb-[48px]`}
+        } flex flex-col justify-between px-[20px] min-[1024px]:px-[64px] pt-[72px] min-[1024px]:pt-[80px] pb-[24px] min-[1024px]:pb-[36px]`}
       >
         {/* Top headline — rises from mask on entry, slides right during exit */}
         <div
@@ -275,8 +320,10 @@ export function Triptych() {
           }}
         >
           <h2
-            className="font-headline font-normal text-[#F7F2E9] tracking-normal m-0 text-[40px] leading-[44px] min-[1024px]:text-[68px] min-[1024px]:leading-[76px] min-[1400px]:text-[80px] min-[1400px]:leading-[88px]"
+            className="font-headline font-normal text-[#F7F2E9] tracking-normal m-0 text-[40px] leading-[44px]"
             style={{
+              fontSize: isDesktop ? "clamp(38px, min(5.4vw, 8.2svh), 80px)" : undefined,
+              lineHeight: isDesktop ? 1.08 : undefined,
               transform: reducedMotion
                 ? "none"
                 : `translate3d(0, ${(Math.max(0, 1 - progress / 0.14) * 28).toFixed(1)}px, 0)`,
@@ -293,13 +340,13 @@ export function Triptych() {
           <div
             onMouseMove={handleStageMouseMove}
             onMouseLeave={handlePanelLeave}
-            className="w-full flex-1 flex items-center justify-center relative"
+            className="w-full flex-1 flex items-center justify-center relative min-h-0"
             style={{
               perspective: reducedMotion ? "none" : "1800px",
             }}
           >
             <div
-              className="relative w-full max-w-[1312px] h-[540px] min-[1400px]:h-[600px] flex"
+              className="relative w-full max-w-[1312px] h-[clamp(300px,62svh,600px)] flex"
               style={{
                 transformStyle: reducedMotion ? "flat" : "preserve-3d",
                 transform: reducedMotion
@@ -324,16 +371,17 @@ export function Triptych() {
 
               {/* LEFT WING — Apparel (hinged on its right edge) */}
               <div
+                ref={apparelWingRef}
                 className="relative h-full z-20"
                 style={{
-                  flexGrow: exitEased > 0.01 ? 10 : getFlexGrow("apparel"),
+                  flexGrow: getFlexGrow("apparel"),
                   flexShrink: 0,
                   flexBasis: 0,
                   transformOrigin: "right center",
                   transformStyle: reducedMotion ? "flat" : "preserve-3d",
                   transform: reducedMotion
                     ? "none"
-                    : exitEased > 0.01
+                    : exitEased > 0.001
                       ? "translateZ(2px)"
                       : `rotateY(${wingAngle.toFixed(2)}deg)`,
                   transition:
@@ -391,13 +439,13 @@ export function Triptych() {
               <div
                 className="relative h-full z-10 overflow-hidden"
                 style={{
-                  flexGrow: exitEased > 0.01 ? 0.001 : getFlexGrow("wallpapers"),
+                  flexGrow: getFlexGrow("wallpapers"),
                   flexShrink: 0,
                   flexBasis: 0,
-                  opacity: Math.max(0, 1 - exitEased * 2),
+                  opacity: Math.max(0, 1 - exitEased * 1.6),
                   transform:
-                    exitEased > 0.01
-                      ? `translate3d(${(exitEased * 480).toFixed(1)}px, 0, -2px)`
+                    exitEased > 0.001
+                      ? `translate3d(${(exitEased * 420).toFixed(1)}px, 0, -2px)`
                       : "translateZ(-2px)",
                   transition:
                     isFlatOpen && !reducedMotion
@@ -424,16 +472,16 @@ export function Triptych() {
               <div
                 className="relative h-full z-20"
                 style={{
-                  flexGrow: exitEased > 0.01 ? 0.001 : getFlexGrow("accessories"),
+                  flexGrow: getFlexGrow("accessories"),
                   flexShrink: 0,
                   flexBasis: 0,
-                  opacity: Math.max(0, 1 - exitEased * 2),
+                  opacity: Math.max(0, 1 - exitEased * 1.6),
                   transformOrigin: "left center",
                   transformStyle: reducedMotion ? "flat" : "preserve-3d",
                   transform: reducedMotion
                     ? "none"
-                    : exitEased > 0.01
-                      ? `translate3d(${(exitEased * 560).toFixed(1)}px, 0, 0)`
+                    : exitEased > 0.001
+                      ? `translate3d(${(exitEased * 520).toFixed(1)}px, 0, 0)`
                       : `rotateY(${(-wingAngle).toFixed(2)}deg)`,
                   transition:
                     isFlatOpen && !reducedMotion
@@ -484,17 +532,7 @@ export function Triptych() {
               </div>
             </div>
 
-            {/* Full-viewport cream exit veil (80–100% scroll) for seamless transition */}
-            {exitEased > 0.01 && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none fixed inset-0 z-[5]"
-                style={{
-                  backgroundColor: "#F7F2E9",
-                  opacity: Math.max(0, (exitEased - 0.55) / 0.45),
-                }}
-              />
-            )}
+            {/* No fixed backdrop veil — replaced by stage-level pixel inset() layer below */}
           </div>
         ) : (
           /* =======================================================
@@ -584,6 +622,18 @@ export function Triptych() {
               />
             </div>
           </div>
+        )}
+        {/* Full-viewport cream layer expanding via pixel inset() from exact Apparel panel bounds (82..95%) */}
+        {isDesktop && !reducedMotion && exitEased > 0.001 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[40]"
+            style={{
+              backgroundColor: creamHex,
+              clipPath: `inset(${clipTop}px ${clipRight}px ${clipBottom}px ${clipLeft}px)`,
+              transition: "background-color 0.28s linear",
+            }}
+          />
         )}
       </div>
 
