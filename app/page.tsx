@@ -2,6 +2,7 @@ import { Hero } from "@/components/hero/Hero";
 import { ExploreSection } from "@/components/explore/ExploreSection";
 import { ApparelSection } from "@/components/apparel/ApparelSection";
 import { AccessoriesSection } from "@/components/accessories/AccessoriesSection";
+import { PurposeSection } from "@/components/purpose/PurposeSection";
 
 export default function Home() {
   return (
@@ -17,12 +18,15 @@ export default function Home() {
       {/* Section 5 (Accessories 3D extruded wordmark tour) */}
       <AccessoriesSection />
 
-      {/* Next section anchor below (teal theme for Section 5 exit blend) */}
+      {/* Section 6 (Purpose horizontal gallery world) */}
+      <PurposeSection />
+
+      {/* Next section anchor below (candle black matches Section 6 closing panel exactly) */}
       <section
         id="wallpapers"
-        data-theme="teal"
+        data-theme="night"
         aria-label="Wallpapers section"
-        className="w-full min-h-[90vh] bg-[#164E50] text-[#F7F2E9] flex items-center px-[20px] min-[1025px]:px-[64px]"
+        className="w-full min-h-[90vh] bg-[#120D0B] text-[#F7F2E9] flex items-center px-[20px] min-[1025px]:px-[64px]"
       >
         <div className="max-w-xl">
           <h2 className="font-headline text-[40px] leading-[48px] text-[#F7F2E9] font-normal m-0">
