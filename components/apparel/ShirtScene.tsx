@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { APPAREL_ASSETS } from "@/lib/apparelAssets";
 
 interface ShirtSceneContentProps {
   isMobile: boolean;
@@ -63,19 +64,45 @@ function ShirtSceneContent({
   const readyFiredRef = useRef(false);
   const smoothedRot = useRef({ x: 0, y: 0 });
 
-  const [shirtTex, haloTex, portraitTex, orbitTex] = useLoader(THREE.TextureLoader, [
-    "/tee/cream-front.png",
-    "/images/apparel/carlo_halo.png",
-    "/images/apparel/carlo_portrait.png",
-    "/images/apparel/carlo_orbit.png",
+  const [
+    shirtCreamTex,
+    shirtBlackTex,
+    haloTex,
+    portraitCreamTex,
+    portraitBlackTex,
+    orbitTex,
+  ] = useLoader(THREE.TextureLoader, [
+    APPAREL_ASSETS.shirts.Cream,
+    APPAREL_ASSETS.shirts.Black,
+    APPAREL_ASSETS.layers.halo,
+    APPAREL_ASSETS.layers.portrait.Cream,
+    APPAREL_ASSETS.layers.portrait.Black,
+    APPAREL_ASSETS.layers.orbit,
   ]);
 
+  const shirtTex = isDark ? shirtBlackTex : shirtCreamTex;
+  const portraitTex = isDark ? portraitBlackTex : portraitCreamTex;
+
   useEffect(() => {
-    [shirtTex, haloTex, portraitTex, orbitTex].forEach((t) => {
+    [
+      shirtCreamTex,
+      shirtBlackTex,
+      haloTex,
+      portraitCreamTex,
+      portraitBlackTex,
+      orbitTex,
+    ].forEach((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
     });
-  }, [shirtTex, haloTex, portraitTex, orbitTex]);
+  }, [
+    shirtCreamTex,
+    shirtBlackTex,
+    haloTex,
+    portraitCreamTex,
+    portraitBlackTex,
+    orbitTex,
+  ]);
 
   const shadowTex = useMemo(() => createContactShadowTexture(256), []);
 

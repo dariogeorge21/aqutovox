@@ -181,21 +181,21 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
     for (let i = 1; i < sections.length; i++) {
       const prev = sections[i - 1];
       const curr = sections[i];
-      // Disable default colour blend when boundary opts out (e.g., hero -> burgundy shader transition)
-      if (prev.dataset.blend === "off" || curr.dataset.blend === "off") {
+      // Disable default colour blend when outgoing boundary opts out (e.g., hero/explore shader transitions)
+      if (prev.dataset.blend === "off") {
         continue;
       }
-      const fromTheme =
-        THEME_COLORS[prev.dataset.theme || "night"] || THEME_COLORS.night;
-      const toTheme =
-        THEME_COLORS[curr.dataset.theme || "night"] || THEME_COLORS.night;
-
       const t = ScrollTrigger.create({
         trigger: curr,
         start: "top 95%",
         end: "top 25%",
         scrub: true,
         onUpdate: (self) => {
+          // Read live data-theme so dynamic theme switches (e.g. Apparel Black -> Burgundy) blend accurately
+          const fromTheme =
+            THEME_COLORS[prev.dataset.theme || "night"] || THEME_COLORS.night;
+          const toTheme =
+            THEME_COLORS[curr.dataset.theme || "night"] || THEME_COLORS.night;
           const progress = self.progress;
           const blended = lerpColor(fromTheme.bg, toTheme.bg, progress);
           const rgb = lerpRgb(fromTheme.bg, toTheme.bg, progress);

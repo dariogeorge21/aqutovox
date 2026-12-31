@@ -9,6 +9,7 @@ import {
   type ShirtColour,
   type ShirtSize,
 } from "@/lib/order";
+import { APPAREL_ASSETS } from "@/lib/apparelAssets";
 import { OrderPanel } from "@/components/apparel/OrderPanel";
 
 const ShirtScene = dynamic(
@@ -60,7 +61,6 @@ export function ApparelSection({
 
   const featured = products[0];
   const extras = products.slice(1);
-  const hasBlackPhoto = Boolean(featured?.images?.Black);
 
   // Breakpoint & capability detection (<1024px uses mobile layout)
   useEffect(() => {
@@ -136,12 +136,12 @@ export function ApparelSection({
 
         // Keep header readable on whichever Apparel theme is active
         if (rect.top <= 40 && rect.bottom > 80) {
-          const wantTheme = isDark ? "dark" : "cream";
+          const wantTheme = isDark ? "burgundy" : "cream";
           if (wantTheme !== lastThemeApplied) {
             lastThemeApplied = wantTheme;
             document.documentElement.style.setProperty(
               "--bg",
-              isDark ? "#120D0B" : "#F7F2E9"
+              isDark ? "#681F35" : "#F7F2E9"
             );
             document.documentElement.style.setProperty(
               "--fg",
@@ -195,7 +195,7 @@ export function ApparelSection({
     (isMobile ? progress >= 0.3 && progress <= 0.88 : progress >= 0.32 && progress <= 0.68);
   const orderOpenDesktop = reducedMotion || progress >= 0.74;
 
-  const showCanvas = nearScreen && webglOk && !reducedMotion && !(isDark && !hasBlackPhoto);
+  const showCanvas = nearScreen && webglOk && !reducedMotion;
 
   if (queryFailed || !featured) {
     return (
@@ -225,8 +225,7 @@ export function ApparelSection({
       <section
         ref={wrapperRef}
         id="apparel"
-        data-theme={isDark ? "night" : "cream"}
-        data-blend="off"
+        data-theme={isDark ? "burgundy" : "cream"}
         aria-label="Apparel exhibition"
         className="relative w-full overflow-x-clip"
         style={{
@@ -239,10 +238,10 @@ export function ApparelSection({
               : "340vh",
         }}
       >
-        {/* Black theme circular clip-path reveal from exact click origin (0.8s) */}
+        {/* Burgundy theme circular clip-path reveal from exact click origin (0.8s) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 bg-[#120D0B]"
+          className="pointer-events-none absolute inset-0 z-0 bg-[#681F35]"
           style={{
             clipPath: isDark
               ? `circle(160% at ${themeOrigin.x}px ${themeOrigin.y}px)`
@@ -323,47 +322,67 @@ export function ApparelSection({
             </div>
           )}
 
-          {/* Static fallback / Black-colour-without-photo preview */}
+          {/* Static fallback (uses centralized APPAREL_ASSETS for both Cream and Black) */}
           {(!showCanvas || !sceneReady) && (
             <div
-              aria-label="Oversized cream T-shirt with St. Carlo Acutis artwork"
+              aria-label={`Oversized ${colour.toLowerCase()} T-shirt with St. Carlo Acutis artwork`}
               className={`z-20 flex flex-col items-center justify-center ${
                 reducedMotion
-                  ? "relative mb-10"
+                  ? "relative mb-6"
                   : "absolute inset-0 pointer-events-none"
               }`}
             >
-              {isDark && !hasBlackPhoto ? (
-                /* Never place black-ink portrait on a black shirt */
-                <div className="bg-[#FAE7D5] p-8 flex flex-col items-center gap-4">
-                  <img
-                    src="/images/explore/carlo_artwork.png"
-                    alt="St. Carlo Acutis graphic artwork"
-                    className="h-[300px] min-[1024px]:h-[380px] w-auto object-contain"
-                  />
-                  <p className="font-body text-[14px] leading-[20px] text-[#681F35] m-0">
-                    Black shirt photo coming soon.
-                  </p>
-                </div>
-              ) : (
-                <div
-                  className={`relative flex items-center justify-center ${
-                    isMobile ? "h-[360px]" : "h-[580px]"
+              <div
+                className={`relative flex items-center justify-center ${
+                  isMobile ? "h-[360px]" : "h-[580px]"
+                }`}
+              >
+                <img
+                  src={isDark ? APPAREL_ASSETS.shirts.Black : APPAREL_ASSETS.shirts.Cream}
+                  alt={`${featured.name} oversized ${colour.toLowerCase()} T-shirt front view`}
+                  className="h-full w-auto object-contain block"
+                />
+                <img
+                  src={APPAREL_ASSETS.layers.halo}
+                  alt=""
+                  className="absolute left-1/2 -translate-x-1/2 top-[22%] w-[28%] h-auto object-contain"
+                />
+                <img
+                  src={
+                    isDark
+                      ? APPAREL_ASSETS.layers.portrait.Black
+                      : APPAREL_ASSETS.layers.portrait.Cream
+                  }
+                  alt="St. Carlo Acutis artwork"
+                  className="absolute left-1/2 -translate-x-1/2 top-[22%] w-[28%] h-auto object-contain"
+                />
+                <img
+                  src={APPAREL_ASSETS.layers.orbit}
+                  alt=""
+                  className="absolute left-1/2 -translate-x-1/2 top-[22%] w-[28%] h-auto object-contain"
+                />
+              </div>
+              {!isMobile && (
+                <p
+                  className={`mt-4 font-body text-[13px] leading-[18px] m-0 ${
+                    isDark ? "text-[#F7F2E9]/75" : "text-[#5F5851]"
                   }`}
                 >
-                  <img
-                    src={featured.images.Cream || "/tee/cream-front.png"}
-                    alt={`${featured.name} oversized T-shirt front view`}
-                    className="h-full w-auto object-contain block"
-                  />
-                  <img
-                    src="/images/explore/carlo_artwork.png"
-                    alt="St. Carlo Acutis artwork"
-                    className="absolute left-1/2 -translate-x-1/2 top-[22%] w-[28%] h-auto object-contain"
-                  />
-                </div>
+                  Design preview
+                </p>
               )}
             </div>
+          )}
+
+          {/* Desktop "Design preview" caption under the 3D shirt in order state */}
+          {!isMobile && showCanvas && sceneReady && orderOpenDesktop && (
+            <p
+              className={`absolute z-30 left-[22%] bottom-[44px] font-body text-[13px] leading-[18px] m-0 pointer-events-none ${
+                isDark ? "text-[#F7F2E9]/75" : "text-[#5F5851]"
+              }`}
+            >
+              Design preview
+            </p>
           )}
 
           {/* St. Carlo story sentence (appears during exploded layers phase) */}
@@ -429,7 +448,7 @@ export function ApparelSection({
           id="order"
           className={`relative z-20 w-full px-[20px] pt-[12px] pb-[48px] flex flex-col items-center transition-colors duration-500 ${
             isDark
-              ? "bg-[#120D0B] text-[#F7F2E9]"
+              ? "bg-[#681F35] text-[#F7F2E9]"
               : "bg-[#F7F2E9] text-[#681F35]"
           }`}
         >
@@ -456,7 +475,7 @@ export function ApparelSection({
       {extras.length > 0 && (
         <div
           className={`w-full py-[48px] px-[20px] min-[1024px]:px-[64px] ${
-            isDark ? "bg-[#120D0B] text-[#F7F2E9]" : "bg-[#F7F2E9] text-[#681F35]"
+            isDark ? "bg-[#681F35] text-[#F7F2E9]" : "bg-[#F7F2E9] text-[#681F35]"
           }`}
         >
           <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4">

@@ -125,7 +125,7 @@ export function OrderPanel({
           options={product.colours.map((c) => ({
             value: c,
             label: c,
-            swatchColor: c === "Cream" ? "#FAE7D5" : "#120D0B",
+            swatchColor: c === "Cream" ? "#FAE7D5" : "#1C1A1A",
           }))}
         />
       </div>
